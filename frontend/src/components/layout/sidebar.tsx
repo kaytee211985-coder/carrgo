@@ -10,6 +10,7 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: "📊" },
   { href: "/loads", label: "Loads", icon: "📦" },
   { href: "/carriers", label: "Carriers", icon: "🚛" },
+  { href: "/brokers", label: "Broker sources", icon: "🔌" },
 ];
 
 export function Sidebar() {
