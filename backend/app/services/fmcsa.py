@@ -17,7 +17,7 @@ COLUMNS = (
     "power_units,truck_units,total_drivers,carrier_operation,status_code,"
     "crgo_cargoothr_desc"
 )
-PHONE_NON_DIGITS = re.compile(r"\\D")
+PHONE_NON_DIGITS = re.compile(r"\D")
 
 
 def _integer(value: Any) -> int:
