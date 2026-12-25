@@ -179,3 +179,9 @@ Open **Broker sources** in the authenticated dashboard to see the supported inte
 The catalog is an integration foundation, not a claim that these services are already connected. Live API access requires provider-approved credentials and any required partner authorization. Until a provider connection is implemented and tested, use only permitted manual entry or provider-exported files. Carrgo does not scrape broker portals or bypass access controls.
 
 Imported carrier records are marked unverified by default. Verify operating authority and insurance independently before marking a carrier compliant or starting outreach.
+
+## FMCSA Carrier Lead Discovery
+
+Carrgo can search the public FMCSA Motor Carrier Census for carrier prospects by state, fleet size, and active census status. Open **FMCSA prospects** in the dashboard to preview results and save them to your workspace. Prospects are deduplicated by DOT number and remain unverified until authority and insurance are independently checked.
+
+API details and limitations: [FMCSA Lead Discovery](docs/FMCSA_LEAD_DISCOVERY.md). This module does not automatically call or email carriers, approve compliance, or add prospects to dispatch.
