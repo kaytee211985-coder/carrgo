@@ -7,6 +7,7 @@ from app.api.campaigns import router as campaigns_router
 from app.api.webhooks import router as webhooks_router
 from app.api.events import router as events_router
 from app.api.brokers import router as brokers_router
+from app.api.fmcsa import router as fmcsa_router
 
 api_router = APIRouter(prefix="/api")
 api_router.include_router(auth_router)
@@ -16,3 +17,4 @@ api_router.include_router(campaigns_router)
 api_router.include_router(webhooks_router)
 api_router.include_router(events_router)
 api_router.include_router(brokers_router)
+api_router.include_router(fmcsa_router)
