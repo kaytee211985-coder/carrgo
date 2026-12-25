@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends
 
 from app.auth import get_current_user
 from app.models.user import User
+from app.services.dat_one import dat_one_readiness
 
 router = APIRouter(prefix="/brokers", tags=["brokers"])
 
@@ -94,6 +95,14 @@ SOURCES = [
         "notes": "Use manual entry or an exported file where the provider permits it.",
     },
 ]
+
+
+@router.get("/dat/status")
+async def get_dat_status(
+    current_user: User = Depends(get_current_user),
+):
+    """Return safe DAT setup status; never return credential values."""
+    return dat_one_readiness()
 
 
 @router.get("/sources")
