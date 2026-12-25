@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     dat_service_account_password: str = ""
     dat_user_email: str = ""
 
+    # Uber Freight API integration (secrets belong in backend environment variables)
+    uber_freight_api_access_approved: bool = False
+    uber_freight_client_id: str = ""
+    uber_freight_client_secret: str = ""
+
     # Twilio (SMS + WhatsApp)
     twilio_account_sid: str = ""
     twilio_auth_token: str = ""
