@@ -192,9 +192,10 @@ async def import_carriers(
                 email=row.get("email", "").strip() or None,
                 equipment_types=equipment_types,
                 lanes=[],
-                is_compliant=True,
-                authority_active=True,
-                insurance_valid=True,
+                # Imported records are unverified until compliance is checked.
+                is_compliant=False,
+                authority_active=False,
+                insurance_valid=False,
                 user_id=current_user.id,
             )
             db.add(carrier)
