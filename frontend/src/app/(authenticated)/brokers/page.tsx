@@ -13,6 +13,16 @@ type BrokerSource = {
   notes: string;
 };
 
+type DatStatus = {
+  status: string;
+  api_access_approved: boolean;
+  service_account_configured: boolean;
+  user_identity_configured: boolean;
+  live_api_enabled: boolean;
+  missing_requirements: string[];
+  notice: string;
+};
+
 type SourcesResponse = {
   items: BrokerSource[];
   live_connections_enabled: boolean;
@@ -21,11 +31,15 @@ type SourcesResponse = {
 
 export default function BrokersPage() {
   const [data, setData] = useState<SourcesResponse | null>(null);
+  const [datStatus, setDatStatus] = useState<DatStatus | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     apiClient<SourcesResponse>("/api/brokers/sources")
       .then(setData)
+      .catch((err: Error) => setError(err.message));
+    apiClient<DatStatus>("/api/brokers/dat/status")
+      .then(setDatStatus)
       .catch((err: Error) => setError(err.message));
   }, []);
 
@@ -52,6 +66,37 @@ export default function BrokersPage() {
       )}
 
       {!data && !error && <p className="text-sm text-muted-foreground">Loading sources…</p>}
+
+      <section className="rounded-xl border p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-semibold">DAT One connection setup</h2>
+            <p className="text-sm text-muted-foreground">First integration target</p>
+          </div>
+          <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
+            {datStatus?.status === "credentials_configured" ? "Credentials configured — not tested" : "Setup required"}
+          </span>
+        </div>
+        <ol className="list-decimal space-y-2 pl-5 text-sm">
+          <li>Create or sign in to your DAT Developer Portal account.</li>
+          <li>Request DAT API access for Carrgo through DAT Developer Support.</li>
+          <li>Ask DAT to provision a service account and confirm your user has a Connexion seat and Load Board seat.</li>
+          <li>After DAT provides approved credentials and integration documentation, add the secrets to the backend hosting environment only.</li>
+        </ol>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <a className="underline underline-offset-4" href="https://developer.dat.com/_/login" target="_blank" rel="noreferrer">DAT Developer Portal</a>
+          <a className="underline underline-offset-4" href="mailto:developersupport@dat.com">Email DAT Developer Support</a>
+          <a className="underline underline-offset-4" href="https://one.support.dat.com/9-troubleshooting-2734b01a/service-accounts-and-restful-api-faq-7c689bc5" target="_blank" rel="noreferrer">DAT service-account requirements</a>
+        </div>
+        {datStatus && (
+          <div className="rounded-lg bg-muted/40 p-3 text-sm space-y-2">
+            <p>{datStatus.notice}</p>
+            {datStatus.missing_requirements.length > 0 && (
+              <ul className="list-disc pl-5">{datStatus.missing_requirements.map((item) => <li key={item}>{item}</li>)}</ul>
+            )}
+          </div>
+        )}
+      </section>
 
       {data && (
         <>
