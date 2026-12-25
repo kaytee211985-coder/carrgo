@@ -42,7 +42,7 @@ Carrgo automates the most time-consuming part of freight brokering: calling carr
 ## 1. Clone & Install
 
 ```bash
-git clone https://github.com/adityachopra29/carrgo.git
+git clone https://github.com/kaytee211985-coder/carrgo.git
 cd carrgo
 ```
 
@@ -160,3 +160,22 @@ Before running outreach, add at least one carrier with a real phone number:
 | ngrok returns 502 | ngrok is pointed at wrong port — always use `ngrok http 8000` |
 | "No compliant carriers found" | Add carriers and mark them compliant in the carriers page |
 | UI not updating | Refresh the page — SSE connection may have dropped |
+
+
+## Broker & Load Sources
+
+Open **Broker sources** in the authenticated dashboard to see the supported integration catalog:
+
+- DAT One
+- Truckstop
+- Uber Freight
+- C.H. Robinson
+- TQL
+- RXO
+- Coyote Logistics
+- Echo Global Logistics
+- Manual load entry / CSV
+
+The catalog is an integration foundation, not a claim that these services are already connected. Live API access requires provider-approved credentials and any required partner authorization. Until a provider connection is implemented and tested, use only permitted manual entry or provider-exported files. Carrgo does not scrape broker portals or bypass access controls.
+
+Imported carrier records are marked unverified by default. Verify operating authority and insurance independently before marking a carrier compliant or starting outreach.
