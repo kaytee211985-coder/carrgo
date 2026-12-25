@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends
 from app.auth import get_current_user
 from app.models.user import User
 from app.services.dat_one import dat_one_readiness
+from app.services.uber_freight import uber_freight_readiness
 
 router = APIRouter(prefix="/brokers", tags=["brokers"])
 
@@ -38,7 +39,7 @@ SOURCES = [
         "access_mode": "Partner/account access",
         "connection_status": "not_configured",
         "setup_requirement": "Eligible Uber Freight account and approved integration access",
-        "notes": "Availability depends on account eligibility and provider permissions.",
+        "notes": "Official developer portal offers quote, shipment, tracking/visibility, and document APIs. Testing and production access require Uber Freight approval and provisioning.",
     },
     {
         "id": "ch_robinson",
@@ -103,6 +104,14 @@ async def get_dat_status(
 ):
     """Return safe DAT setup status; never return credential values."""
     return dat_one_readiness()
+
+
+@router.get("/uber-freight/status")
+async def get_uber_freight_status(
+    current_user: User = Depends(get_current_user),
+):
+    """Return safe Uber Freight setup status; never return credential values."""
+    return uber_freight_readiness()
 
 
 @router.get("/sources")
