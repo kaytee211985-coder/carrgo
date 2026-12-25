@@ -23,6 +23,15 @@ type DatStatus = {
   notice: string;
 };
 
+type UberFreightStatus = {
+  status: string;
+  api_access_approved: boolean;
+  client_credentials_configured: boolean;
+  live_api_enabled: boolean;
+  missing_requirements: string[];
+  notice: string;
+};
+
 type SourcesResponse = {
   items: BrokerSource[];
   live_connections_enabled: boolean;
@@ -32,6 +41,7 @@ type SourcesResponse = {
 export default function BrokersPage() {
   const [data, setData] = useState<SourcesResponse | null>(null);
   const [datStatus, setDatStatus] = useState<DatStatus | null>(null);
+  const [uberStatus, setUberStatus] = useState<UberFreightStatus | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -40,6 +50,9 @@ export default function BrokersPage() {
       .catch((err: Error) => setError(err.message));
     apiClient<DatStatus>("/api/brokers/dat/status")
       .then(setDatStatus)
+      .catch((err: Error) => setError(err.message));
+    apiClient<UberFreightStatus>("/api/brokers/uber-freight/status")
+      .then(setUberStatus)
       .catch((err: Error) => setError(err.message));
   }, []);
 
@@ -93,6 +106,37 @@ export default function BrokersPage() {
             <p>{datStatus.notice}</p>
             {datStatus.missing_requirements.length > 0 && (
               <ul className="list-disc pl-5">{datStatus.missing_requirements.map((item) => <li key={item}>{item}</li>)}</ul>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-semibold">Uber Freight connection setup</h2>
+            <p className="text-sm text-muted-foreground">Second integration target</p>
+          </div>
+          <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
+            {uberStatus?.status === "credentials_configured" ? "Credentials configured — not tested" : "Setup required"}
+          </span>
+        </div>
+        <ol className="list-decimal space-y-2 pl-5 text-sm">
+          <li>Create or sign in to an account in the official Uber Freight Developer Portal.</li>
+          <li>Register Carrgo and specify the APIs needed: Quotes, Shipments, Tracking/Visibility, and/or Documents.</li>
+          <li>Contact Uber Freight API Support and request organization setup, API approval, and test access.</li>
+          <li>Only after Uber Freight provisions the integration, place credentials in the backend hosting environment.</li>
+        </ol>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <a className="underline underline-offset-4" href="https://developer.uberfreight.com/get-started" target="_blank" rel="noreferrer">Uber Freight Developer Portal</a>
+          <a className="underline underline-offset-4" href="mailto:ufapisupport@uberfreight.com">Email Uber Freight API Support</a>
+          <a className="underline underline-offset-4" href="https://github.com/api-evangelist/uber-freight" target="_blank" rel="noreferrer">API Evangelist profile (third-party)</a>
+        </div>
+        {uberStatus && (
+          <div className="rounded-lg bg-muted/40 p-3 text-sm space-y-2">
+            <p>{uberStatus.notice}</p>
+            {uberStatus.missing_requirements.length > 0 && (
+              <ul className="list-disc pl-5">{uberStatus.missing_requirements.map((item) => <li key={item}>{item}</li>)}</ul>
             )}
           </div>
         )}
