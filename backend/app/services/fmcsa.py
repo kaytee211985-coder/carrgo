@@ -62,42 +62,49 @@ async def search_fmcsa_carriers(
     clauses = [f"phy_state IN ({','.join(repr(s) for s in states)})"]
     if active_only:
         clauses.append("status_code='A'")
-    params = {
+    page_size = 1000
+    base_params = {
         "$select": COLUMNS,
         "$where": " AND ".join(clauses),
         "$order": "dot_number",
-        "$limit": min(limit * 5, 2500),
+        "$limit": page_size,
     }
-    async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
-        response = await client.get(CENSUS_URL, params=params)
-        response.raise_for_status()
-        rows = response.json()
-
     results: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for row in rows:
-        dot = str(row.get("dot_number") or "").strip()
-        if not dot or dot in seen:
-            continue
-        seen.add(dot)
-        units = _integer(row.get("power_units"))
-        if units < min_power_units:
-            continue
-        results.append({
-            "dot_number": dot,
-            "legal_name": str(row.get("legal_name") or "").strip(),
-            "phone": _phone(row.get("phone")),
-            "street": str(row.get("phy_street") or "").strip(),
-            "city": str(row.get("phy_city") or "").strip(),
-            "state": str(row.get("phy_state") or "").strip().upper(),
-            "zip_code": str(row.get("phy_zip") or "").strip(),
-            "power_units": units,
-            "truck_units": _integer(row.get("truck_units")),
-            "total_drivers": _integer(row.get("total_drivers")),
-            "cargo": str(row.get("crgo_cargoothr_desc") or "").strip(),
-            "source_status": "active" if row.get("status_code") == "A" else "inactive",
-            "qualification_status": "unverified",
-        })
-        if len(results) >= limit:
-            break
+    offset = 0
+    async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
+        while len(results) < limit:
+            response = await client.get(
+                CENSUS_URL, params={**base_params, "$offset": offset}
+            )
+            response.raise_for_status()
+            rows = response.json()
+            for row in rows:
+                dot = str(row.get("dot_number") or "").strip()
+                if not dot or dot in seen:
+                    continue
+                seen.add(dot)
+                units = _integer(row.get("power_units"))
+                if units < min_power_units:
+                    continue
+                results.append({
+                    "dot_number": dot,
+                    "legal_name": str(row.get("legal_name") or "").strip(),
+                    "phone": _phone(row.get("phone")),
+                    "street": str(row.get("phy_street") or "").strip(),
+                    "city": str(row.get("phy_city") or "").strip(),
+                    "state": str(row.get("phy_state") or "").strip().upper(),
+                    "zip_code": str(row.get("phy_zip") or "").strip(),
+                    "power_units": units,
+                    "truck_units": _integer(row.get("truck_units")),
+                    "total_drivers": _integer(row.get("total_drivers")),
+                    "cargo": str(row.get("crgo_cargoothr_desc") or "").strip(),
+                    "source_status": "active" if row.get("status_code") == "A" else "inactive",
+                    "qualification_status": "unverified",
+                })
+                if len(results) >= limit:
+                    break
+            if len(rows) < page_size:
+                break
+            offset += page_size
     return results
